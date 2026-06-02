@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Jerárquica - Test Runner</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --error: #ef4444;
+            --folder-color: #f59e0b;
+            --task-color: #06b6d4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 30%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-branch {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.8rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+
+        /* Forms */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input, select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 0.8rem 1.5rem;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        /* Tree interactive view */
+        .tree-view {
+            padding: 0.5rem;
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            min-height: 150px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .tree-node {
+            margin-left: 1.5rem;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            padding-left: 1rem;
+            position: relative;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tree-node::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 14px;
+            width: 10px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tree-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .tree-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .icon-folder {
+            color: var(--folder-color);
+        }
+        .icon-task {
+            color: var(--task-color);
+        }
+
+        .btn-delete-item {
+            background: transparent;
+            color: var(--error);
+            border: none;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            opacity: 0.5;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete-item:hover {
+            opacity: 1;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* JSON visualizer */
+        pre {
+            background: #05070c;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            color: #818cf8;
+            max-height: 250px;
+        }
+
+        /* Test runner results */
+        .test-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .test-case {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .test-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .test-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .test-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .test-status {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        .status-idle {
+            background: rgba(156, 163, 175, 0.15);
+            color: var(--text-muted);
+        }
+        .status-pass {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+        .status-fail {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .empty-tree {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 2rem 0;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div style="margin-bottom: 0.5rem;">
+            <span class="badge badge-branch">Rama: feature/estructura-carpetas</span>
+        </div>
+        <h1>To-Do List Jerárquica</h1>
+        <p>Pruebas de Estructura de Datos y Persistencia Local en Vanilla JS</p>
+    </header>
+
+    <div class="grid">
+        <!-- Panel Izquierdo: Gestión de Árbol e Interacción -->
+        <div class="card">
+            <div class="card-title">
+                <span>Gestión de Elementos</span>
+                <button class="btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="clearLocalStorage()">
+                    Limpiar Todo
+                </button>
+            </div>
+
+            <!-- Formulario para agregar -->
+            <form id="add-form" onsubmit="handleFormSubmit(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="btn-group">
+                    <div class="form-group">
+                        <label for="item-type">Tipo</label>
+                        <select id="item-type" onchange="toggleFormFields()">
+                            <option value="task">Tarea (Task)</option>
+                            <option value="folder">Carpeta (Folder)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-parent">Carpeta Padre (Parent ID)</label>
+                        <select id="item-parent">
+                            <option value="root">Raíz (Ninguno)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-name">Nombre</label>
+                    <input type="text" id="item-name" placeholder="Ej. Implementar Auth, Trabajos U..." required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top: 0.5rem;">
+                    Agregar Item
+                </button>
+            </form>
+
+            <!-- Visualización Interactiva del Árbol -->
+            <div>
+                <label style="margin-bottom: 0.5rem; display: block;">Vista del Árbol Jerárquico</label>
+                <div class="tree-view" id="tree-container">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+
+            <!-- JSON de inspección -->
+            <div>
+                <label style="margin-bottom: 0.5rem; display: block;">JSON Persistido en localStorage</label>
+                <pre><code id="json-viewer">[]</code></pre>
+            </div>
+        </div>
+
+        <!-- Panel Derecho: Consola de Pruebas Automatizadas -->
+        <div class="card">
+            <div class="card-title">
+                <span>Suite de Pruebas Automatizadas</span>
+                <button class="btn-primary" onclick="runSuite()" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+                    Ejecutar Pruebas
+                </button>
+            </div>
+
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                Este componente aislará temporalmente el `localStorage` para simular y verificar las operaciones recursivas y persistencias sin alterar tus datos manuales.
+            </p>
+
+            <div class="test-list">
+                <div class="test-case">
+                    <div class="test-info">
+                        <span class="test-name">Test 1: Árbol Vacío Inicial</span>
+                        <span class="test-desc">Valida que getTree() retorne un arreglo vacío cuando no hay datos.</span>
+                    </div>
+                    <span id="test-1-status" class="test-status status-idle">Sin ejecutar</span>
+                </div>
+
+                <div class="test-case">
+                    <div class="test-info">
+                        <span class="test-name">Test 2: Agregar a la Raíz</span>
+                        <span class="test-desc">Verifica la adición correcta de tareas y carpetas a nivel raíz.</span>
+                    </div>
+                    <span id="test-2-status" class="test-status status-idle">Sin ejecutar</span>
+                </div>
+
+                <div class="test-case">
+                    <div class="test-info">
+                        <span class="test-name">Test 3: Agregar en Carpeta (Recursión)</span>
+                        <span class="test-desc">Asegura que un item se pueda agregar dentro de una carpeta raíz.</span>
+                    </div>
+                    <span id="test-3-status" class="test-status status-idle">Sin ejecutar</span>
+                </div>
+
+                <div class="test-case">
+                    <div class="test-info">
+                        <span class="test-name">Test 4: Recursión Profunda</span>
+                        <span class="test-desc">Crea niveles anidados (A -> B -> C -> Tarea) y verifica su inserción.</span>
+                    </div>
+                    <span id="test-4-status" class="test-status status-idle">Sin ejecutar</span>
+                </div>
+
+                <div class="test-case">
+                    <div class="test-info">
+                        <span class="test-name">Test 5: Eliminación de Tarea Profunda</span>
+                        <span class="test-desc">Busca y remueve una tarea en el tercer nivel de anidación.</span>
+                    </div>
+                    <span id="test-5-status" class="test-status status-idle">Sin ejecutar</span>
+                </div>
+
+                <div class="test-case">
+                    <div class="test-info">
+                        <span class="test-name">Test 6: Estabilidad al eliminar inexistente</span>
+                        <span class="test-desc">Verifica que no ocurran excepciones si se intenta borrar un ID inválido.</span>
+                    </div>
+                    <span id="test-6-status" class="test-status status-idle">Sin ejecutar</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cargar el script que contiene la lógica bajo el namespace TodoTreeManager -->
+<script src="js/todo-tree.js"></script>
+
+<script>
+    // Inicialización del panel de control
+    document.addEventListener('DOMContentLoaded', () => {
+        refreshUI();
+    });
+
+    // Refresca la vista jerárquica del árbol, el visor de JSON y el dropdown de carpetas padres
+    function refreshUI() {
+        const tree = TodoTreeManager.getTree();
+        
+        // 1. Mostrar JSON con formato
+        document.getElementById('json-viewer').textContent = JSON.stringify(tree, null, 2);
+
+        // 2. Renderizar el árbol interactivo
+        const container = document.getElementById('tree-container');
+        container.innerHTML = '';
+
+        if (tree.length === 0) {
+            container.innerHTML = '<div class="empty-tree">El árbol de tareas está vacío. Agrega un elemento arriba.</div>';
+        } else {
+            renderNodes(tree, container);
+        }
+
+        // 3. Rellenar el selector de Carpetas Padres
+        const parentSelect = document.getElementById('item-parent');
+        const currentValue = parentSelect.value;
+        parentSelect.innerHTML = '<option value="root">Raíz (Ninguno)</option>';
+        
+        // Función para agregar carpetas de forma recursiva al selector
+        function populateFolders(items, depth = 0) {
+            items.forEach(item => {
+                if (item.type === 'folder') {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = '\u00A0\u00A0'.repeat(depth) + '📁 ' + item.name;
+                    parentSelect.appendChild(option);
+                    
+                    if (item.items && item.items.length > 0) {
+                        populateFolders(item.items, depth + 1);
+                    }
+                }
+            });
+        }
+        populateFolders(tree);
+        
+        // Restaurar selección anterior si aún existe
+        if ([...parentSelect.options].some(opt => opt.value === currentValue)) {
+            parentSelect.value = currentValue;
+        } else {
+            parentSelect.value = 'root';
+        }
+    }
+
+    // Renderizado recursivo de elementos en el árbol
+    function renderNodes(nodes, parentElement) {
+        nodes.forEach(node => {
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = 'tree-node';
+
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'tree-item';
+
+            const infoSpan = document.createElement('span');
+            infoSpan.className = 'item-info';
+
+            if (node.type === 'folder') {
+                infoSpan.innerHTML = `<span class="icon-folder">📁</span> <strong>${escapeHTML(node.name)}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">[ID: ${node.id}]</span>`;
+            } else {
+                const checked = node.completed ? 'checked' : '';
+                infoSpan.innerHTML = `
+                    <input type="checkbox" ${checked} onchange="toggleTaskCompletion('${node.id}', this.checked)">
+                    <span class="icon-task">📄</span> 
+                    <span style="${node.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${escapeHTML(node.name)}</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted);">[ID: ${node.id}]</span>
+                `;
+            }
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn-delete-item';
+            deleteBtn.textContent = 'Eliminar';
+            deleteBtn.onclick = () => {
+                TodoTreeManager.deleteItem(node.id);
+                refreshUI();
+            };
+
+            itemDiv.appendChild(infoSpan);
+            itemDiv.appendChild(deleteBtn);
+            nodeDiv.appendChild(itemDiv);
+
+            if (node.type === 'folder' && node.items && node.items.length > 0) {
+                const subContainer = document.createElement('div');
+                renderNodes(node.items, subContainer);
+                nodeDiv.appendChild(subContainer);
+            }
+
+            parentElement.appendChild(nodeDiv);
+        });
+    }
+
+    // Permite marcar como completada/pendiente una tarea del árbol
+    function toggleTaskCompletion(taskId, completed) {
+        const tree = TodoTreeManager.getTree();
+        
+        function updateTaskRecursive(items) {
+            for (const item of items) {
+                if (item.id === taskId && item.type === 'task') {
+                    item.completed = completed;
+                    return true;
+                }
+                if (item.type === 'folder' && item.items) {
+                    if (updateTaskRecursive(item.items)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        if (updateTaskRecursive(tree)) {
+            TodoTreeManager.saveTree(tree);
+            refreshUI();
+        }
+    }
+
+    // Procesa el submit del formulario interactivo
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        
+        const type = document.getElementById('item-type').value;
+        const name = document.getElementById('item-name').value.trim();
+        const parentVal = document.getElementById('item-parent').value;
+        const parentId = parentVal === 'root' ? null : parentVal;
+
+        if (!name) return;
+
+        const id = 'item-' + Date.now();
+        const newItem = {
+            id: id,
+            name: name,
+            type: type
+        };
+
+        if (type === 'folder') {
+            newItem.items = [];
+        } else {
+            newItem.completed = false;
+        }
+
+        const success = TodoTreeManager.addItem(parentId, newItem);
+        if (success) {
+            document.getElementById('item-name').value = '';
+            refreshUI();
+        } else {
+            alert('Error al agregar el elemento.');
+        }
+    }
+
+    // Habilita o deshabilita campos según el tipo de elemento
+    function toggleFormFields() {
+        // En este demo ambos tipos usan el nombre, pero puede ampliarse más adelante
+    }
+
+    function clearLocalStorage() {
+        TodoTreeManager.saveTree([]);
+        refreshUI();
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    }
+
+    // ==========================================
+    // SECCIÓN DE PRUEBAS AUTOMATIZADAS
+    // ==========================================
+    
+    function setTestStatus(testNum, status, errorMsg = '') {
+        const span = document.getElementById(`test-${testNum}-status`);
+        span.className = 'test-status';
+        
+        if (status === 'pass') {
+            span.classList.add('status-pass');
+            span.textContent = 'PASSED';
+        } else if (status === 'fail') {
+            span.classList.add('status-fail');
+            span.textContent = 'FAILED';
+            if (errorMsg) {
+                console.error(`Error en Test ${testNum}:`, errorMsg);
+            }
+        } else {
+            span.classList.add('status-idle');
+            span.textContent = 'Sin ejecutar';
+        }
+    }
+
+    function runSuite() {
+        // Respaldar datos originales
+        const originalData = localStorage.getItem('todo_tree');
+        
+        try {
+            // Inicializar almacenamiento aislado para pruebas
+            localStorage.setItem('todo_tree', JSON.stringify([]));
+
+            // -- TEST 1 --
+            const treeT1 = TodoTreeManager.getTree();
+            if (Array.isArray(treeT1) && treeT1.length === 0) {
+                setTestStatus(1, 'pass');
+            } else {
+                setTestStatus(1, 'fail', 'El árbol inicial no está vacío');
+            }
+
+            // -- TEST 2 --
+            const folderRaiz = { id: 'f-raiz', name: 'Documentos', type: 'folder', items: [] };
+            const taskRaiz = { id: 't-raiz', name: 'Comprar Leche', type: 'task', completed: false };
+            
+            TodoTreeManager.addItem(null, folderRaiz);
+            TodoTreeManager.addItem(null, taskRaiz);
+            
+            const treeT2 = TodoTreeManager.getTree();
+            if (treeT2.length === 2 && treeT2[0].id === 'f-raiz' && treeT2[1].id === 't-raiz') {
+                setTestStatus(2, 'pass');
+            } else {
+                setTestStatus(2, 'fail', 'Error al insertar elementos a nivel raíz');
+            }
+
+            // -- TEST 3 --
+            const taskHijo = { id: 't-hijo', name: 'Reporte Semanal', type: 'task', completed: false };
+            const addedT3 = TodoTreeManager.addItem('f-raiz', taskHijo);
+            const treeT3 = TodoTreeManager.getTree();
+            
+            if (addedT3 && treeT3[0].items.length === 1 && treeT3[0].items[0].id === 't-hijo') {
+                setTestStatus(3, 'pass');
+            } else {
+                setTestStatus(3, 'fail', 'La recursión falló al insertar una tarea dentro de una carpeta raíz.');
+            }
+
+            // -- TEST 4 --
+            const subFolderB = { id: 'f-b', name: 'Subcarpeta B', type: 'folder', items: [] };
+            const subFolderC = { id: 'f-c', name: 'Subcarpeta C', type: 'folder', items: [] };
+            const deepTask = { id: 't-deep', name: 'Tarea Profunda', type: 'task', completed: true };
+            
+            TodoTreeManager.addItem('f-raiz', subFolderB); // f-raiz -> f-b
+            TodoTreeManager.addItem('f-b', subFolderC);   // f-raiz -> f-b -> f-c
+            TodoTreeManager.addItem('f-c', deepTask);     // f-raiz -> f-b -> f-c -> t-deep
+            
+            const treeT4 = TodoTreeManager.getTree();
+            let checkNode = treeT4[0]; // f-raiz
+            checkNode = checkNode.items.find(i => i.id === 'f-b');
+            checkNode = checkNode ? checkNode.items.find(i => i.id === 'f-c') : null;
+            checkNode = checkNode ? checkNode.items.find(i => i.id === 't-deep') : null;
+            
+            if (checkNode && checkNode.completed === true) {
+                setTestStatus(4, 'pass');
+            } else {
+                setTestStatus(4, 'fail', 'No se pudo insertar o buscar recursivamente en profundidad mayor a 2.');
+            }
+
+            // -- TEST 5 --
+            const deleted = TodoTreeManager.deleteItem('t-deep');
+            const treeT5 = TodoTreeManager.getTree();
+            
+            let checkDeleted = treeT5[0]; // f-raiz
+            checkDeleted = checkDeleted.items.find(i => i.id === 'f-b');
+            checkDeleted = checkDeleted ? checkDeleted.items.find(i => i.id === 'f-c') : null;
+            const taskExists = checkDeleted ? checkDeleted.items.some(i => i.id === 't-deep') : false;
+            
+            if (deleted && !taskExists) {
+                setTestStatus(5, 'pass');
+            } else {
+                setTestStatus(5, 'fail', 'No se pudo eliminar recursivamente el item en nivel profundo.');
+            }
+
+            // -- TEST 6 --
+            const deletedInvalid = TodoTreeManager.deleteItem('id-inexistente-1234');
+            if (deletedInvalid === false) {
+                setTestStatus(6, 'pass');
+            } else {
+                setTestStatus(6, 'fail', 'deleteItem debió retornar false para un ID inexistente.');
+            }
+
+        } catch (err) {
+            console.error('Error durante la ejecución de las pruebas:', err);
+            alert('Ocurrió un error inesperado al correr las pruebas: ' + err.message);
+        } finally {
+            // Restaurar datos originales de vuelta al localStorage
+            if (originalData !== null) {
+                localStorage.setItem('todo_tree', originalData);
+            } else {
+                localStorage.removeItem('todo_tree');
+            }
+            refreshUI();
+        }
+    }
+</script>
+</body>
+</html>
